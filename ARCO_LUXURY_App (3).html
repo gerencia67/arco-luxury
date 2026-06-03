@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARCO">
+<meta name="theme-color" content="#0A0A0A">
+<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;">
+<title>ARCO LUXURY · Finanzas</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230A0A0A'/><text y='65' x='50' text-anchor='middle' font-size='50' fill='%23C9A96E'>A</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#C9A96E;--gold2:#E8D5A3;--gold-dark:#8B6914;
+  --bg:#0A0A0A;--bg2:#111;--bg3:#1A1A1A;--bg4:#222;--bg5:#2A2A2A;
+  --gray:#555;--gray2:#888;--white:#F5F0E8;--white2:#EDE8DF;
+  --green:#4CAF7D;--green-bg:rgba(76,175,125,0.12);
+  --red:#E05252;--red-bg:rgba(224,82,82,0.12);
+  --amber:#E8A838;--amber-bg:rgba(232,168,56,0.12);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:'Montserrat',sans-serif;font-size:14px}
+
+/* ── TOP BAR ── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;
+  padding:calc(var(--safe-top) + 12px) 16px 12px;
+  background:linear-gradient(180deg,var(--bg2) 0%,rgba(17,17,17,0.95) 100%);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid #1F1F1F;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-brand{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--gold);letter-spacing:0.15em}
+.topbar-month{font-size:11px;color:var(--gray2);text-align:right}
+.topbar-month strong{display:block;color:var(--white);font-size:13px}
+.topbar-status{width:8px;height:8px;border-radius:50%;background:var(--gray);flex-shrink:0}
+.topbar-status.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.topbar-status.loading{background:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── BOTTOM NAV ── */
+.botnav{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:8px 0 calc(var(--safe-bot) + 6px);
+  background:linear-gradient(0deg,var(--bg2) 0%,rgba(17,17,17,0.95) 100%);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid #1F1F1F;z-index:100;
+  display:flex;justify-content:space-around;align-items:center;
+}
+.botnav-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:4px 12px;border:none;background:transparent;
+  color:var(--gray);cursor:pointer;flex:1;
+  font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:0.05em;
+  transition:color 0.15s;
+}
+.botnav-btn.active{color:var(--gold)}
+.botnav-btn svg{width:22px;height:22px}
+
+/* ── SCROLL AREA ── */
+.scroll{
+  position:fixed;
+  top:calc(var(--safe-top) + 58px);
+  bottom:calc(var(--safe-bot) + 62px);
+  left:0;right:0;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ── PANELS ── */
+.panel{display:none;padding:16px 16px 24px;min-height:100%}
+.panel.active{display:block}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin:20px 0 10px}
+.sec-title:first-child{margin-top:0}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.kpi-card{
+  background:var(--bg3);border-radius:14px;padding:14px 16px;
+  border:1px solid #1F1F1F;position:relative;overflow:hidden;
+}
+.kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);opacity:0.3}
+.kpi-card.green::after{background:var(--green);opacity:0.8}
+.kpi-card.red::after{background:var(--red);opacity:0.8}
+.kpi-card.amber::after{background:var(--amber);opacity:0.8}
+.kpi-card.gold::after{background:var(--gold);opacity:1}
+.kpi-card.full{grid-column:1/-1}
+.kpi-label{font-size:10px;color:var(--gray2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px}
+.kpi-value{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--white);line-height:1}
+.kpi-value.green{color:var(--green)}
+.kpi-value.red{color:var(--red)}
+.kpi-value.amber{color:var(--amber)}
+.kpi-value.gold{color:var(--gold)}
+.kpi-sub{font-size:10px;color:var(--gray);margin-top:4px}
+
+/* ── PROJECT CARDS ── */
+.proj-card{
+  background:var(--bg3);border-radius:14px;padding:16px;
+  border:1px solid #1F1F1F;margin-bottom:10px;
+}
+.proj-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--white);margin-bottom:12px}
+.proj-rows{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.proj-row{display:flex;flex-direction:column;gap:2px}
+.proj-row-label{font-size:9px;color:var(--gray);text-transform:uppercase;letter-spacing:0.1em}
+.proj-row-val{font-size:13px;color:var(--white2);font-weight:500}
+.bar{height:3px;background:#222;border-radius:2px;margin:10px 0 6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;background:var(--green);transition:width 0.5s}
+.bar-fill.warn{background:var(--amber)}
+.bar-fill.danger{background:var(--red)}
+.badge{display:inline-block;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:500}
+.badge.good{background:var(--green-bg);color:var(--green)}
+.badge.warn{background:var(--amber-bg);color:var(--amber)}
+.badge.bad{background:var(--red-bg);color:var(--red)}
+
+/* ── CAJA CARDS ── */
+.caja-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.caja-card{background:var(--bg3);border-radius:14px;padding:14px 16px;border:1px solid #1F1F1F}
+.caja-label{font-size:10px;color:var(--gray2);margin-bottom:4px}
+.caja-val{font-size:20px;font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--white)}
+
+/* ── MONTH SELECTOR ── */
+.month-scroll{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.month-scroll::-webkit-scrollbar{display:none}
+.month-chip{
+  flex-shrink:0;padding:7px 16px;border-radius:20px;
+  border:1px solid #2A2A2A;background:transparent;
+  color:var(--gray2);font-family:'Montserrat',sans-serif;
+  font-size:12px;cursor:pointer;white-space:nowrap;
+  transition:all 0.15s;
+}
+.month-chip.active{background:var(--gold-dark);border-color:var(--gold);color:var(--gold2)}
+
+/* ── FORMS ── */
+.form-card{background:var(--bg3);border-radius:16px;padding:18px;margin-bottom:12px;border:1px solid #1F1F1F}
+.form-card h3{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold);margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--bg4);border:1px solid #2A2A2A;border-radius:10px;
+  padding:12px 14px;color:var(--white);font-family:'Montserrat',sans-serif;
+  font-size:14px;outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color 0.15s;
+}
+.field input:focus,.field select:focus{border-color:var(--gold-dark)}
+.field select option{background:var(--bg4)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── BUTTONS ── */
+.btn{
+  width:100%;padding:14px;border-radius:12px;border:none;
+  font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;
+  letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;
+  transition:all 0.15s;margin-top:4px;
+}
+.btn-gold{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#0A0A0A}
+.btn-gold:active{opacity:0.8;transform:scale(0.98)}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,82,82,0.3)}
+.btn-ghost{background:transparent;color:var(--gray2);border:1px solid #2A2A2A}
+
+/* ── MSG ── */
+.msg{
+  padding:10px 14px;border-radius:10px;font-size:12px;
+  margin-top:10px;display:none;font-weight:500;
+}
+.msg.ok{background:var(--green-bg);color:var(--green)}
+.msg.err{background:var(--red-bg);color:var(--red)}
+.msg.loading{background:var(--amber-bg);color:var(--amber)}
+
+/* ── MOVIMIENTOS LIST ── */
+.mov-list{margin-top:8px}
+.mov-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid #1A1A1A;
+}
+.mov-item:last-child{border-bottom:none}
+.mov-dot{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.mov-dot.ing{background:var(--green-bg)}
+.mov-dot.eg{background:var(--red-bg)}
+.mov-info{flex:1;min-width:0}
+.mov-concepto{font-size:13px;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mov-meta{font-size:10px;color:var(--gray);margin-top:2px}
+.mov-val{font-size:14px;font-weight:600;text-align:right;flex-shrink:0}
+.mov-val.ing{color:var(--green)}
+.mov-val.eg{color:var(--red)}
+.mov-del{background:none;border:none;color:var(--gray);padding:4px 8px;cursor:pointer;font-size:16px;flex-shrink:0}
+.mov-del:active{color:var(--red)}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 20px;color:var(--gray)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:0.3}
+
+/* ── LOADING ── */
+.loading-row{display:flex;align-items:center;gap:10px;color:var(--gray);font-size:12px;padding:20px 0}
+.spinner{width:18px;height:18px;border:2px solid #333;border-top-color:var(--gold);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── CHART ── */
+.chart-wrap{background:var(--bg3);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid #1F1F1F}
+.chart-title{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);margin-bottom:12px}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-col-fill{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height 0.5s}
+.bar-col-label{font-size:9px;color:var(--gray);text-align:center}
+
+/* ── QUICK ACTIONS ── */
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.quick-btn{
+  background:var(--bg3);border:1px solid #1F1F1F;border-radius:14px;
+  padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;transition:all 0.15s;color:var(--white2);
+  font-family:'Montserrat',sans-serif;font-size:11px;text-align:center;font-weight:500;
+}
+.quick-btn:active{background:var(--bg4);transform:scale(0.97)}
+.quick-btn svg{width:24px;height:24px;color:var(--gold)}
+
+/* ── SALDO ANTERIOR ── */
+.saldo-ant{
+  background:linear-gradient(135deg,rgba(201,169,110,0.08),rgba(201,169,110,0.03));
+  border:1px solid rgba(201,169,110,0.2);border-radius:14px;
+  padding:14px 16px;margin-bottom:16px;
+}
+.saldo-ant-title{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.saldo-ant-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.saldo-ant-row:last-child{border:none;font-weight:600;padding-top:6px}
+.saldo-ant-row span:last-child{color:var(--gold)}
+
+/* ── SUBCONTRATOS ── */
+.sub-item{background:var(--bg3);border-radius:12px;padding:14px;margin-bottom:8px;border:1px solid #1F1F1F}
+.sub-name{font-size:14px;color:var(--white);font-weight:500}
+.sub-oficio{font-size:10px;color:var(--gray);margin-bottom:8px}
+.sub-bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.sub-bar-item{text-align:center}
+.sub-bar-label{font-size:9px;color:var(--gray);margin-bottom:3px}
+.sub-bar-val{font-size:12px;font-weight:600}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:none;align-items:flex-end}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--bg2);border-radius:20px 20px 0 0;padding:20px 16px calc(var(--safe-bot) + 20px);
+  width:100%;max-height:80vh;overflow-y:auto;
+  border-top:1px solid #2A2A2A;
+}
+.modal-handle{width:40px;height:4px;background:#333;border-radius:2px;margin:0 auto 16px}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);margin-bottom:16px}
+
+/* ── DETAIL VIEW ── */
+.detail-tabs{display:flex;border-bottom:1px solid #1F1F1F;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.detail-tabs::-webkit-scrollbar{display:none}
+.detail-tab{flex-shrink:0;padding:10px 16px;font-size:12px;color:var(--gray);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;font-family:'Montserrat',sans-serif}
+.detail-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back-btn{background:var(--bg3);border:1px solid #2A2A2A;border-radius:10px;padding:8px 14px;color:var(--white);font-size:13px;cursor:pointer;font-family:'Montserrat',sans-serif}
+.back-btn:active{background:var(--bg4)}
+.detail-title{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--white);flex:1}
+
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-item{background:var(--bg3);border-radius:12px;padding:12px;border:1px solid #1F1F1F;text-align:center}
+.stat-label{font-size:9px;color:var(--gray);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px}
+.stat-val{font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--white)}
+
+.disponible-card{background:linear-gradient(135deg,rgba(76,175,125,0.15),rgba(76,175,125,0.05));border:1px solid rgba(76,175,125,0.3);border-radius:14px;padding:16px;margin-bottom:12px;text-align:center}
+.disponible-label{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
+.disponible-val{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:var(--green)}
+
+.edit-modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:300;display:none;align-items:flex-end}
+.edit-modal.open{display:flex}
+.edit-sheet{background:var(--bg2);border-radius:20px 20px 0 0;padding:20px 16px calc(var(--safe-bot) + 20px);width:100%;max-height:85vh;overflow-y:auto;border-top:1px solid #2A2A2A}
+.edit-handle{width:40px;height:4px;background:#333;border-radius:2px;margin:0 auto 16px}
+
+.proj-list-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--bg3);border-radius:14px;margin-bottom:8px;border:1px solid #1F1F1F;cursor:pointer}
+.proj-list-item:active{background:var(--bg4)}
+.proj-list-name{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--white)}
+.proj-list-meta{font-size:11px;color:var(--gray);margin-top:2px}
+.proj-list-arrow{color:var(--gray);font-size:18px}
+.proj-list-badge{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+
+/* ── RESPONSIVE PC ── */
+@media (min-width: 768px){
+  body { display: flex; justify-content: center; background: #050505; }
+  .topbar { max-width: 480px; left: 50%; transform: translateX(-50%); border-radius: 0 0 12px 12px; }
+  .botnav { max-width: 480px; left: 50%; transform: translateX(-50%); border-radius: 12px 12px 0 0; }
+  .scroll { max-width: 480px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 60px rgba(0,0,0,0.8); }
+  .edit-modal .edit-sheet { max-width: 480px; margin: 0 auto; border-radius: 20px; margin-bottom: 20px; }
+  .modal .modal { max-width: 480px; margin: 0 auto; border-radius: 20px; margin-bottom: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-brand">ARCO</div>
+    <div style="font-size:9px;letter-spacing:0.15em;color:var(--gray)">LUXURY · FINANZAS</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="topbar-month">
+      <strong id="top-mes">Junio 2026</strong>
+      <span id="top-proyectos">— proyectos</span>
+    </div>
+    <div class="topbar-status loading" id="statusDot"></div>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll" id="scrollArea">
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard">
+    <!-- Selector de mes -->
+    <div class="month-scroll" id="monthScroll"></div>
+
+    <!-- Saldo anterior -->
+    <div class="saldo-ant" id="saldoAntArea" style="display:none"></div>
+
+    <!-- Caja rápida -->
+    <div id="cajaRapidaArea"></div>
+
+    <!-- KPIs proyectos -->
+    <div class="sec-title">Proyectos del mes</div>
+    <div id="kpiArea"></div>
+
+    <!-- Gráfica -->
+    <div id="chartArea"></div>
+
+    <!-- Tarjetas proyectos -->
+    <div id="projectArea"></div>
+
+    <!-- Acciones rápidas -->
+    <div class="sec-title">Acciones rápidas</div>
+    <div class="quick-row">
+      <button class="quick-btn" onclick="showPanel('movimiento')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Registrar movimiento
+      </button>
+      <button class="quick-btn" onclick="showPanel('caja')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Ver caja
+      </button>
+      <button class="quick-btn" onclick="showPanel('proyecto')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Nuevo proyecto
+      </button>
+      <button class="quick-btn" onclick="showPanel('contabilidad')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Contabilidad
+      </button>
+    </div>
+  </div>
+
+  <!-- CAJA -->
+  <div class="panel" id="panel-caja">
+    <div class="sec-title">Saldos por cuenta</div>
+    <div id="cajaSaldosArea"></div>
+
+    <div class="sec-title">Movimientos recientes</div>
+    <div id="cajaMovArea"></div>
+
+    <!-- Registrar movimiento caja -->
+    <div class="form-card">
+      <h3>Movimiento de caja</h3>
+      <div class="field"><label>Cuenta</label>
+        <select id="caja_cuenta">
+          <option value="EFECTIVO">💵 Efectivo</option>
+          <option value="BANCOLOMBIA CARLOS">🏦 Bancolombia Carlos</option>
+          <option value="BANCOLOMBIA JUAN">🏦 Bancolombia Juan</option>
+          <option value="BOLD ARCO">💳 Bold Arco</option>
+          <option value="BANCOLOMBIA ARCO">🏦 Bancolombia Arco</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Tipo</label>
+          <select id="caja_tipo">
+            <option value="INGRESO">↑ Ingreso</option>
+            <option value="EGRESO">↓ Egreso</option>
+          </select>
+        </div>
+        <div class="field"><label>Valor ($)</label><input id="caja_valor" type="number" placeholder="0" inputmode="numeric"/></div>
+      </div>
+      <div class="field"><label>Concepto</label><input id="caja_concepto" placeholder="Ej: Transferencia"/></div>
+      <button class="btn btn-gold" onclick="registrarMovCaja()">Registrar</button>
+      <div class="msg" id="msg-caja"></div>
+    </div>
+
+    <!-- Abono mes anterior -->
+    <div class="form-card">
+      <h3>Abono de proyecto anterior</h3>
+      <div class="field"><label>Mes del proyecto</label>
+        <select id="abono_mes_proyecto" onchange="cargarProyectosAbono()">
+          <option value="enero">Enero 2026</option><option value="febrero">Febrero 2026</option>
+          <option value="marzo">Marzo 2026</option><option value="abril">Abril 2026</option>
+          <option value="mayo">Mayo 2026</option><option value="junio" selected>Junio 2026</option>
+          <option value="julio">Julio 2026</option><option value="agosto">Agosto 2026</option>
+          <option value="septiembre">Septiembre 2026</option><option value="octubre">Octubre 2026</option>
+          <option value="noviembre">Noviembre 2026</option><option value="diciembre">Diciembre 2026</option>
+        </select>
+      </div>
+      <div class="field"><label>Proyecto</label><select id="abono_proyecto"><option value="">— selecciona mes —</option></select></div>
+      <div id="abono_cartera_info" style="margin-bottom:10px"></div>
+      <div class="field"><label>Cuenta que recibe</label>
+        <select id="abono_cuenta">
+          <option value="EFECTIVO">💵 Efectivo</option>
+          <option value="BANCOLOMBIA CARLOS">🏦 Bancolombia Carlos</option>
+          <option value="BANCOLOMBIA JUAN">🏦 Bancolombia Juan</option>
+          <option value="BOLD ARCO">💳 Bold Arco</option>
+          <option value="BANCOLOMBIA ARCO">🏦 Bancolombia Arco</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Valor ($)</label><input id="abono_valor" type="number" placeholder="0" inputmode="numeric"/></div>
+        <div class="field"><label>Concepto</label><input id="abono_concepto" placeholder="Opcional"/></div>
+      </div>
+      <button class="btn btn-gold" onclick="registrarAbono()">Registrar abono</button>
+      <div class="msg" id="msg-abono"></div>
+    </div>
+  </div>
+
+  <!-- MOVIMIENTOS -->
+  <div class="panel" id="panel-movimiento">
+    <div class="form-card">
+      <h3>Nuevo movimiento</h3>
+      <div class="field"><label>Proyecto</label><select id="m_tab"><option>— cargando —</option></select></div>
+      <div class="field-row">
+        <div class="field"><label>Fecha</label><input id="m_fecha" placeholder="Ej: 3 jun"/></div>
+        <div class="field"><label>Cuenta</label>
+          <select id="m_cuenta">
+            <option value="EFECTIVO">💵 Efectivo</option>
+            <option value="BANCOLOMBIA CARLOS">🏦 B. Carlos</option>
+            <option value="BANCOLOMBIA JUAN">🏦 B. Juan</option>
+            <option value="BOLD ARCO">💳 Bold</option>
+            <option value="BANCOLOMBIA ARCO">🏦 B. Arco</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Concepto</label><input id="m_concepto" placeholder="Ej: Anticipo #1"/></div>
+      <div class="field-row">
+        <div class="field"><label>Egreso ($)</label><input id="m_egreso" type="number" placeholder="0" inputmode="numeric"/></div>
+        <div class="field"><label>Ingreso ($)</label><input id="m_ingreso" type="number" placeholder="0" inputmode="numeric"/></div>
+      </div>
+      <button class="btn btn-gold" onclick="registrarMovimiento()">Guardar movimiento</button>
+      <div class="msg" id="msg-movimiento"></div>
+    </div>
+
+    <!-- Lista de movimientos con eliminar -->
+    <div class="sec-title">Movimientos recientes</div>
+    <div id="movListArea"><div class="loading-row"><div class="spinner"></div>Cargando...</div></div>
+  </div>
+
+  <!-- NUEVO PROYECTO -->
+  <div class="panel" id="panel-proyecto">
+    <div class="form-card">
+      <h3>Nuevo proyecto</h3>
+      <div class="field"><label>Nombre del cliente</label><input id="p_nombre" placeholder="Ej: Carlos Rodríguez"/></div>
+      <div class="field-row">
+        <div class="field"><label>Precio venta ($)</label><input id="p_pventa" type="number" placeholder="0" inputmode="numeric"/></div>
+        <div class="field"><label>IVA ($)</label><input id="p_iva" type="number" placeholder="0" inputmode="numeric"/></div>
+      </div>
+      <div class="field"><label>Mes</label>
+        <select id="p_mes">
+          <option value="enero">Enero 2026</option><option value="febrero">Febrero 2026</option>
+          <option value="marzo">Marzo 2026</option><option value="abril">Abril 2026</option>
+          <option value="mayo">Mayo 2026</option><option value="junio" selected>Junio 2026</option>
+          <option value="julio">Julio 2026</option><option value="agosto">Agosto 2026</option>
+          <option value="septiembre">Septiembre 2026</option><option value="octubre">Octubre 2026</option>
+          <option value="noviembre">Noviembre 2026</option><option value="diciembre">Diciembre 2026</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" onclick="crearProyecto()">Crear proyecto en Sheets</button>
+      <div class="msg" id="msg-proyecto"></div>
+    </div>
+  </div>
+
+  <!-- SUBCONTRATISTAS -->
+  <div class="panel" id="panel-subcontratos">
+    <div class="form-card">
+      <h3>Agregar subcontratista</h3>
+      <div class="field"><label>Proyecto</label><select id="sub_proyecto"><option value="">— selecciona —</option></select></div>
+      <div class="field-row">
+        <div class="field"><label>Nombre</label><input id="sub_nombre" placeholder="Ej: Luis Vargas"/></div>
+        <div class="field"><label>Oficio</label><input id="sub_oficio" placeholder="Ej: Pintor"/></div>
+      </div>
+      <div class="field"><label>Total pactado ($)</label><input id="sub_total" type="number" placeholder="0" inputmode="numeric"/></div>
+      <button class="btn btn-gold" onclick="agregarSub()">Agregar</button>
+      <div class="msg" id="msg-sub-agregar"></div>
+    </div>
+    <div class="form-card">
+      <h3>Registrar pago</h3>
+      <div class="field"><label>Proyecto</label><select id="pago_proyecto" onchange="cargarSubs()"><option value="">— selecciona —</option></select></div>
+      <div class="field"><label>Subcontratista</label><select id="pago_sub"><option value="">— selecciona proyecto —</option></select></div>
+      <div class="field"><label>Valor ($)</label><input id="pago_valor" type="number" placeholder="0" inputmode="numeric"/></div>
+      <button class="btn btn-gold" onclick="registrarPago()">Registrar pago</button>
+      <div class="msg" id="msg-sub-pago"></div>
+    </div>
+    <div class="sec-title">Estado de subcontratistas</div>
+    <div id="sub_tabla_area"></div>
+  </div>
+
+  <!-- CONTABILIDAD -->
+  <div class="panel" id="panel-contabilidad">
+    <div class="month-scroll" id="contMonthScroll"></div>
+    <div id="contKpiArea"></div>
+    <div class="form-card">
+      <h3>Registrar gasto fijo</h3>
+      <div class="field"><label>Categoría</label>
+        <select id="cont_categoria">
+          <option value="NOMINA">Nómina</option>
+          <option value="SERVICIOS PUBLICOS">Servicios Públicos</option>
+          <option value="ARRIENDO">Arriendo</option>
+          <option value="HONORARIOS">Honorarios</option>
+          <option value="IMPUESTOS">Impuestos</option>
+          <option value="OTROS GASTOS">Otros Gastos</option>
+        </select>
+      </div>
+      <div class="field"><label>Concepto</label><input id="cont_concepto" placeholder="Ej: Sueldo Juan mayo"/></div>
+      <div class="field-row">
+        <div class="field"><label>Valor ($)</label><input id="cont_valor" type="number" placeholder="0" inputmode="numeric"/></div>
+        <div class="field"><label>Sale de</label>
+          <select id="cont_cuenta">
+            <option value="EFECTIVO">💵 Efectivo</option>
+            <option value="BANCOLOMBIA CARLOS">🏦 B. Carlos</option>
+            <option value="BANCOLOMBIA JUAN">🏦 B. Juan</option>
+            <option value="BOLD ARCO">💳 Bold</option>
+            <option value="BANCOLOMBIA ARCO">🏦 B. Arco</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="registrarGastoFijo()">Registrar gasto</button>
+      <div class="msg" id="msg-contabilidad"></div>
+    </div>
+    <div class="sec-title">Movimientos del mes</div>
+    <div id="contTablaArea"></div>
+  </div>
+
+
+  <!-- PROYECTOS LIST -->
+  <div class="panel" id="panel-proyectos">
+    <div class="sec-title">Proyectos — <span id="proj-list-mes">Junio 2026</span></div>
+    <div id="proyListArea"><div class="loading-row"><div class="spinner"></div>Cargando...</div></div>
+  </div>
+
+  <!-- PROYECTO DETALLE -->
+  <div class="panel" id="panel-detalle">
+    <div class="detail-header">
+      <button class="back-btn" onclick="showPanel('proyectos')">← Volver</button>
+      <div class="detail-title" id="detail-nombre">Proyecto</div>
+    </div>
+
+    <div class="detail-tabs">
+      <div class="detail-tab active" onclick="switchDetailTab('resumen')">Resumen</div>
+      <div class="detail-tab" onclick="switchDetailTab('movimientos')">Movimientos</div>
+      <div class="detail-tab" onclick="switchDetailTab('subcontratos')">Subcontratos</div>
+      <div class="detail-tab" onclick="switchDetailTab('adicionales')">Adicionales</div>
+    </div>
+
+    <div id="detail-resumen" class="detail-panel"></div>
+    <div id="detail-movimientos" class="detail-panel" style="display:none"></div>
+    <div id="detail-subcontratos" class="detail-panel" style="display:none"></div>
+    <div id="detail-adicionales" class="detail-panel" style="display:none"></div>
+  </div>
+
+</div><!-- /scroll -->
+
+<!-- EDIT MODAL -->
+<div class="edit-modal" id="editModal" onclick="closeEditModal(event)">
+  <div class="edit-sheet">
+    <div class="edit-handle"></div>
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);margin-bottom:16px" id="editModalTitle">Editar movimiento</h3>
+    <input type="hidden" id="edit_fila"/>
+    <input type="hidden" id="edit_tab"/>
+    <div class="field"><label>Fecha</label><input id="edit_fecha" placeholder="Ej: 3 junio"/></div>
+    <div class="field"><label>Concepto</label><input id="edit_concepto" placeholder="Concepto"/></div>
+    <div class="field-row">
+      <div class="field"><label>Egreso ($)</label><input id="edit_egreso" type="number" placeholder="0" inputmode="numeric"/></div>
+      <div class="field"><label>Ingreso ($)</label><input id="edit_ingreso" type="number" placeholder="0" inputmode="numeric"/></div>
+    </div>
+    <div class="field"><label>Cuenta</label>
+      <select id="edit_cuenta">
+        <option value="EFECTIVO">💵 Efectivo</option>
+        <option value="BANCOLOMBIA CARLOS">🏦 Bancolombia Carlos</option>
+        <option value="BANCOLOMBIA JUAN">🏦 Bancolombia Juan</option>
+        <option value="BOLD ARCO">💳 Bold Arco</option>
+        <option value="BANCOLOMBIA ARCO">🏦 Bancolombia Arco</option>
+      </select>
+    </div>
+    <button class="btn btn-gold" onclick="guardarEdicion()">Guardar cambios</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeEditModal()">Cancelar</button>
+    <div class="msg" id="msg-edit"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="botnav">
+  <button class="botnav-btn active" onclick="showPanel('dashboard')" id="nav-dashboard">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Inicio
+  </button>
+  <button class="botnav-btn" onclick="showPanel('caja')" id="nav-caja">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    Caja
+  </button>
+  <button class="botnav-btn" onclick="showPanel('movimiento')" id="nav-movimiento">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Registrar
+  </button>
+  <button class="botnav-btn" onclick="showPanel('subcontratos')" id="nav-subcontratos">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    Subcontratos
+  </button>
+  <button class="botnav-btn" onclick="showPanel('proyectos')" id="nav-proyectos">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    Proyectos
+  </button>
+  <button class="botnav-btn" onclick="showMoreMenu()" id="nav-mas">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    Más
+  </button>
+</nav>
+
+<!-- MORE MENU MODAL -->
+<div class="modal-bg" id="moreModal" onclick="closeMoreMenu(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Más opciones</h3>
+    <div class="quick-row">
+      <button class="quick-btn" onclick="showPanel('proyecto');closeMoreMenu()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Nuevo proyecto
+      </button>
+      <button class="quick-btn" onclick="showPanel('contabilidad');closeMoreMenu()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Contabilidad
+      </button>
+      <button class="quick-btn" onclick="showAjustes();closeMoreMenu()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Ajustes
+      </button>
+      <button class="quick-btn" onclick="loadSheet();closeMoreMenu()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Actualizar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbzAU-vzIRWq_PvfEXxkN_6QpfoxDrgbPV2nFrx0B3qB3Gkx2JzLm-X3k4XSdlgsx31x/exec';
+const MESES=[
+  {key:'enero',label:'Ene'},
+  {key:'febrero',label:'Feb'},
+  {key:'marzo',label:'Mar'},
+  {key:'abril',label:'Abr'},
+  {key:'mayo',label:'May'},
+  {key:'junio',label:'Jun'},
+  {key:'julio',label:'Jul'},
+  {key:'agosto',label:'Ago'},
+  {key:'septiembre',label:'Sep'},
+  {key:'octubre',label:'Oct'},
+  {key:'noviembre',label:'Nov'},
+  {key:'diciembre',label:'Dic'}
+];
+const MESES_FULL={enero:'Enero 2026',febrero:'Febrero 2026',marzo:'Marzo 2026',abril:'Abril 2026',mayo:'Mayo 2026',junio:'Junio 2026',julio:'Julio 2026',agosto:'Agosto 2026',septiembre:'Septiembre 2026',octubre:'Octubre 2026',noviembre:'Noviembre 2026',diciembre:'Diciembre 2026'};
+
+let currentKey='junio', currentLabel='Junio 2026';
+let currentData=null, subData={}, adicionalesData={}, pestañas=[];
+let contKey='junio';
+let cbCount=0;
+
+function fmt(n){return new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0)}
+function pct(n){return((n||0)*100).toFixed(1)+'%'}
+
+function setStatus(t){
+  var d=document.getElementById('statusDot');
+  d.className='topbar-status '+(t==='ok'?'ok':t==='loading'?'loading':'');
+}
+
+function showPanel(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  var panel = document.getElementById('panel-'+name);
+  if(panel) panel.classList.add('active');
+  document.querySelectorAll('.botnav-btn').forEach(b=>b.classList.remove('active'));
+  var navBtn = document.getElementById('nav-'+name);
+  if(navBtn) navBtn.classList.add('active');
+  document.getElementById('scrollArea').scrollTop=0;
+  if(name==='caja') { cargarCaja(); cargarProyectosAbono(); }
+  if(name==='proyectos') cargarListaProyectos();
+  if(name==='subcontratos') { cargarTablaSubcontratos(); actualizarSelectProyectos(); }
+  if(name==='contabilidad') cargarContabilidad();
+  if(name==='movimiento') cargarMovimientosList();
+}
+
+function showMoreMenu(){ document.getElementById('moreModal').classList.add('open'); }
+function closeMoreMenu(e){ if(!e||e.target===document.getElementById('moreModal'))document.getElementById('moreModal').classList.remove('open'); }
+function showAjustes(){ alert('Ajustes: próximamente'); }
+
+function showMsg(id,type,msg){
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.className='msg '+(type||'loading');
+  el.textContent=msg;
+  el.style.display='block';
+  if(type==='ok'||type==='err') setTimeout(()=>el.style.display='none',4000);
+}
+
+// ── MES CHIPS ────────────────────────────────────────────────────────────
+function buildMonthChips(){
+  var sc=document.getElementById('monthScroll');
+  var sc2=document.getElementById('contMonthScroll');
+  if(!sc) return;
+  sc.innerHTML='';
+  if(sc2) sc2.innerHTML='';
+  MESES.forEach(function(m){
+    var chip=document.createElement('button');
+    chip.className='month-chip'+(m.key===currentKey?' active':'');
+    chip.textContent=m.label;
+    chip.onclick=function(){ setMes(m.key,MESES_FULL[m.key]); };
+    sc.appendChild(chip);
+
+    if(sc2){
+      var chip2=document.createElement('button');
+      chip2.className='month-chip'+(m.key===contKey?' active':'');
+      chip2.textContent=m.label;
+      chip2.onclick=function(){ setContMes(m.key); };
+      sc2.appendChild(chip2);
+    }
+  });
+  // Scroll al mes activo
+  setTimeout(function(){
+    var activeChip=sc.querySelector('.active');
+    if(activeChip) activeChip.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  },100);
+}
+
+function setMes(key,label){
+  currentKey=key; currentLabel=label;
+  document.getElementById('top-mes').textContent=label;
+  document.getElementById('p_mes').value=key;
+  document.getElementById('abono_mes_proyecto').value=key;
+  buildMonthChips();
+  loadSheet();
+}
+
+function setContMes(key){
+  contKey=key;
+  buildMonthChips();
+  cargarContabilidad();
+}
+
+// ── API CALL via fetch POST (funciona en Chrome/PC/iPhone) ─────────────
+async function api(params) {
+  try {
+    // Intentar POST primero (Chrome, PC, Netlify)
+    var resp = await fetch(API, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify(params)
+    });
+    // no-cors no deja leer respuesta — usar JSONP como respuesta real
+    return await jsonp(params);
+  } catch(e) {
+    return await jsonp(params);
+  }
+}
+
+// JSONP — método principal que SÍ devuelve datos
+function jsonp(params) {
+  return new Promise(function(resolve, reject) {
+    var cb = '_cb' + (++cbCount);
+    params.callback = cb;
+    var qs = Object.keys(params).map(function(k) {
+      return k + '=' + encodeURIComponent(params[k]);
+    }).join('&');
+    var script = document.createElement('script');
+    var timer = setTimeout(function() {
+      delete window[cb]; script.remove();
+      reject(new Error('Sin respuesta del servidor. Verifica tu conexión.'));
+    }, 15000);
+    window[cb] = function(data) {
+      clearTimeout(timer); delete window[cb]; script.remove(); resolve(data);
+    };
+    script.onerror = function() {
+      clearTimeout(timer); delete window[cb]; script.remove();
+      reject(new Error('Bloqueado por el navegador. Abre F12 → Console para ver el error.'));
+    };
+    script.src = API + '?' + qs;
+    document.head.appendChild(script);
+  });
+}
+
+
+// ── LOAD SHEET ────────────────────────────────────────────────────────────
+async function loadSheet(){
+  setStatus('loading');
+  document.getElementById('kpiArea').innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando...</div>';
+  document.getElementById('projectArea').innerHTML='';
+  try{
+    var r=await jsonp({action:'listarPestanas',mes:currentKey});
+    if(r.error) throw new Error(r.error);
+    pestañas=r.pestañas||[];
+    document.getElementById('top-proyectos').textContent=pestañas.length+' proyectos';
+    actualizarSelect();
+    var sheetData={};
+    for(var i=0;i<pestañas.length;i++){
+      var rd=await jsonp({action:'leer',mes:currentKey,pestana:pestañas[i]});
+      sheetData[pestañas[i]]=rd.data||[];
+    }
+    currentData=parseData(sheetData);
+    subData={};
+    for(var j=0;j<pestañas.length;j++){
+      var rs=await jsonp({action:'leerSubcontratos',mes:currentKey,proyecto:pestañas[j]});
+      if(rs.ok&&rs.subcontratistas&&rs.subcontratistas.length) subData[pestañas[j]]=rs.subcontratistas;
+    }
+    adicionalesData={};
+    for(var k=0;k<pestañas.length;k++){
+      var ra=await jsonp({action:'leerAdicionales',mes:currentKey,pestana:pestañas[k]});
+      if(ra.ok&&ra.adicionales&&ra.adicionales.length) adicionalesData[pestañas[k]]=ra.adicionales;
+    }
+    renderDashboard(currentData);
+    cargarSaldoAnterior();
+    cargarSaldosDashboard();
+    setStatus('ok');
+  }catch(e){
+    setStatus('');
+    document.getElementById('kpiArea').innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>'+e.message+'</p></div>';
+  }
+}
+
+function actualizarSelect(){
+  var opts=pestañas.length?pestañas.map(function(t){return '<option value="'+t+'">'+t+'</option>';}).join(''):'<option>— sin proyectos —</option>';
+  ['m_tab','sub_proyecto','pago_proyecto'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.innerHTML=opts;
+  });
+}
+
+function actualizarSelectProyectos(){
+  var opts=pestañas.length?'<option value="">— selecciona —</option>'+pestañas.map(function(t){return '<option value="'+t+'">'+t+'</option>';}).join(''):'<option value="">— sin proyectos —</option>';
+  ['sub_proyecto','pago_proyecto'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.innerHTML=opts;
+  });
+}
+
+// ── PARSE DATA ────────────────────────────────────────────────────────────
+function parseData(sheetData){
+  var tC=0,tI=0,tU=0,tV=0,tK=0;
+  var proyectos=[];
+  for(var tab in sheetData){
+    var rows=sheetData[tab];
+    if(!rows||rows.length<2) continue;
+    var pventa=0,cartera=0,costoTotal=0,ingresoTotal=0,encontroTotal=false;
+    for(var i=0;i<rows.length;i++){
+      var colB=String(rows[i][1]||'').toUpperCase().trim();
+      var colG=String(rows[i][6]||'').toUpperCase().trim();
+      if(colB==='TOTAL'&&rows[i].length>=8){
+        var pc=Number(rows[i][6])||0,pi=Number(rows[i][3])||0;
+        if(pc>0||pi>0){if(Number(rows[i][7])>pventa)pventa=Number(rows[i][7]);costoTotal=pc;ingresoTotal=pi;encontroTotal=true;}
+      }
+      if(colG==='TOTAL PROYECTO'){var vt=Number(rows[i][7])||0;if(vt>0)pventa=vt;}
+      if(colG==='IVA'){var iv=Number(rows[i][7])||0;if(iv>0)pventa=pventa-iv;}
+      if(colG==='SALDO POR COBRAR'){var k=Number(rows[i][7])||0;if(k>0)cartera=k;}
+    }
+    var utilidad=ingresoTotal-costoTotal;
+    if(cartera===0&&pventa>0) cartera=Math.max(0,pventa-ingresoTotal);
+    var margen=pventa>0?utilidad/pventa:0;
+    if(pventa>0||ingresoTotal>0||costoTotal>0){
+      proyectos.push({nombre:tab,costo:costoTotal,pventa:pventa,utilidad:utilidad,ingresos:ingresoTotal,cartera:Math.max(0,cartera),margen:margen});
+      tC+=costoTotal;tI+=ingresoTotal;tU+=utilidad;tV+=pventa;tK+=Math.max(0,cartera);
+    }
+  }
+  return{totalCostos:tC,totalIngresos:tI,totalUtilidad:tU,totalVentas:tV,totalCartera:tK,proyectos:proyectos};
+}
+
+function parseNum(v){if(!v&&v!==0)return 0;var s=String(v).replace(/[^0-9]/g,'');var n=parseInt(s);return isNaN(n)?0:n;}
+
+// ── RENDER DASHBOARD ──────────────────────────────────────────────────────
+function renderDashboard(data){
+  if(!data.proyectos.length){
+    document.getElementById('kpiArea').innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>Sin proyectos este mes</p></div>';
+    document.getElementById('projectArea').innerHTML='';
+    document.getElementById('chartArea').innerHTML='';
+    return;
+  }
+  var margen=data.totalVentas>0?data.totalUtilidad/data.totalVentas:0;
+  var mc=margen>=0.45?'green':margen>=0.35?'amber':'red';
+  document.getElementById('kpiArea').innerHTML=
+    '<div class="kpi-row">'+
+    '<div class="kpi-card green"><div class="kpi-label">Ingresos recibidos</div><div class="kpi-value green">'+fmt(data.totalIngresos)+'</div></div>'+
+    '<div class="kpi-card red"><div class="kpi-label">Costos</div><div class="kpi-value red">'+fmt(data.totalCostos)+'</div></div>'+
+    '</div>'+
+    '<div class="kpi-row">'+
+    '<div class="kpi-card amber"><div class="kpi-label">Cartera por cobrar</div><div class="kpi-value amber">'+fmt(data.totalCartera)+'</div></div>'+
+    '<div class="kpi-card '+mc+'"><div class="kpi-label">Margen bruto</div><div class="kpi-value '+mc+'">'+pct(margen)+'</div></div>'+
+    '</div>';
+
+  // Gráfica de barras
+  var maxIng=Math.max.apply(null,data.proyectos.map(function(p){return p.ingresos||0;}));
+  if(maxIng>0){
+    var bars=data.proyectos.map(function(p){
+      var h=maxIng>0?Math.round((p.ingresos/maxIng)*70)+10:10;
+      return '<div class="bar-col">'+
+        '<div class="bar-col-fill" style="height:'+h+'px;background:var(--gold);opacity:0.7"></div>'+
+        '<div class="bar-col-label">'+p.nombre.substring(0,6)+'</div>'+
+        '</div>';
+    }).join('');
+    document.getElementById('chartArea').innerHTML='<div class="chart-wrap"><div class="chart-title">Ingresos por proyecto</div><div class="bar-chart">'+bars+'</div></div>';
+  }
+
+  var cards=data.proyectos.map(function(p){
+    var m=p.pventa>0?p.utilidad/p.pventa:0;
+    var mC=m>=0.45?'good':m>=0.35?'warn':'bad';
+    var bC=m>=0.45?'':m>=0.35?'warn':'danger';
+    return '<div class="proj-card">'+
+      '<div class="proj-name">'+p.nombre+'</div>'+
+      '<div class="proj-rows">'+
+      '<div class="proj-row"><div class="proj-row-label">P. Venta</div><div class="proj-row-val">'+fmt(p.pventa)+'</div></div>'+
+      '<div class="proj-row"><div class="proj-row-label">Ingresado</div><div class="proj-row-val" style="color:var(--green)">'+fmt(p.ingresos)+'</div></div>'+
+      '<div class="proj-row"><div class="proj-row-label">Cartera</div><div class="proj-row-val" style="color:var(--amber)">'+fmt(p.cartera)+'</div></div>'+
+      '<div class="proj-row"><div class="proj-row-label">Costo</div><div class="proj-row-val" style="color:var(--red)">'+fmt(p.costo)+'</div></div>'+
+      '</div>'+
+      '<div class="bar"><div class="bar-fill '+bC+'" style="width:'+Math.min(100,Math.round(Math.abs(m)*100))+'%"></div></div>'+
+      '<span class="badge '+mC+'">Margen '+pct(m)+'</span>'+
+      '</div>';
+  }).join('');
+  document.getElementById('projectArea').innerHTML=cards;
+}
+
+// ── SALDO ANTERIOR (cierre mes previo) ────────────────────────────────────
+async function cargarSaldoAnterior(){
+  var mesList=Object.keys(MESES_FULL);
+  var idx=mesList.indexOf(currentKey);
+  if(idx<=0){ document.getElementById('saldoAntArea').style.display='none'; return; }
+  var mesPrev=mesList[idx-1];
+  try{
+    var r=await jsonp({action:'leerSaldoCierreMes',mes:mesPrev});
+    if(!r.ok||!r.existe||r.saldos.total===0){ document.getElementById('saldoAntArea').style.display='none'; return; }
+    var s=r.saldos;
+    var rows=[
+      ['💵 Efectivo',s.efectivo],
+      ['🏦 B. Carlos',s.bancolombiaCarlos],
+      ['🏦 B. Juan',s.bancolombiaJuan],
+      ['💳 Bold Arco',s.boldArco],
+      ['🏦 B. Arco',s.bancolombiaArco],
+      ['💰 Total',s.total]
+    ].filter(function(r){return r[1]!==0;}).map(function(r){
+      return '<div class="saldo-ant-row"><span>'+r[0]+'</span><span>'+fmt(r[1])+'</span></div>';
+    }).join('');
+    document.getElementById('saldoAntArea').style.display='block';
+    document.getElementById('saldoAntArea').innerHTML=
+      '<div class="saldo-ant-title">Cierre '+mesPrev.charAt(0).toUpperCase()+mesPrev.slice(1)+' → Saldo inicial</div>'+rows;
+  }catch(e){ document.getElementById('saldoAntArea').style.display='none'; }
+}
+
+// ── CAJA DASHBOARD ────────────────────────────────────────────────────────
+async function cargarSaldosDashboard(){
+  var area=document.getElementById('cajaRapidaArea');
+  if(!area) return;
+  try{
+    var r=await jsonp({action:'leerCaja',mes:currentKey});
+    if(!r.ok) return;
+    var s=r.saldos;
+    area.innerHTML=
+      '<div class="sec-title">Caja — '+currentLabel+'</div>'+
+      '<div class="caja-grid">'+
+      '<div class="caja-card full" style="background:linear-gradient(135deg,rgba(201,169,110,0.12),rgba(201,169,110,0.04));border-color:rgba(201,169,110,0.3)">'+
+        '<div class="caja-label">💰 Total en caja</div>'+
+        '<div class="caja-val" style="color:var(--gold);font-size:28px">'+fmt(s.total)+'</div>'+
+        '<div style="font-size:11px;color:var(--gray);margin-top:4px">Ingresos del mes: '+fmt(s.ingresosMes)+'</div>'+
+      '</div>'+
+      '<div class="caja-card"><div class="caja-label">💵 Efectivo</div><div class="caja-val">'+fmt(s.efectivo)+'</div></div>'+
+      '<div class="caja-card"><div class="caja-label">🏦 B. Carlos</div><div class="caja-val">'+fmt(s.bancolombiaCarlos)+'</div></div>'+
+      '<div class="caja-card"><div class="caja-label">🏦 B. Juan</div><div class="caja-val">'+fmt(s.bancolombiaJuan)+'</div></div>'+
+      '<div class="caja-card"><div class="caja-label">💳 Bold Arco</div><div class="caja-val">'+fmt(s.boldArco)+'</div></div>'+
+      '<div class="caja-card"><div class="caja-label">🏦 B. Arco</div><div class="caja-val">'+fmt(s.bancolombiaArco)+'</div></div>'+
+      '</div>';
+  }catch(e){ if(area) area.innerHTML=''; }
+}
+
+// ── CAJA PANEL ────────────────────────────────────────────────────────────
+async function cargarCaja(){
+  document.getElementById('cajaSaldosArea').innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando caja...</div>';
+  try{
+    var r=await jsonp({action:'leerCaja',mes:currentKey});
+    if(!r.ok) return;
+    var s=r.saldos;
+    document.getElementById('cajaSaldosArea').innerHTML=
+      '<div class="caja-grid">'+
+      '<div class="caja-card full" style="border-color:rgba(201,169,110,0.3)">'+
+        '<div class="caja-label">💰 Total consolidado</div>'+
+        '<div class="caja-val" style="color:var(--gold);font-size:28px">'+fmt(s.total)+'</div>'+
+      '</div>'+
+      '<div class="caja-card"><div class="caja-label">💵 Efectivo</div><div class="caja-val">'+fmt(s.efectivo)+'</div></div>'+
+      '<div class="caja-card"><div class="caja-label">🏦 B. Carlos</div><div class="caja-val">'+fmt(s.bancolombiaCarlos)+'</div></div>'+
+      '<div class="caja-card"><div class="caja-label">🏦 B. Juan</div><div class="caja-val">'+fmt(s.bancolombiaJuan)+'</div></div>'+
+      '<div class="caja-card"><div class="caja-label">💳 Bold Arco</div><div class="caja-val">'+fmt(s.boldArco)+'</div></div>'+
+      '<div class="caja-card"><div class="caja-label">🏦 B. Arco</div><div class="caja-val">'+fmt(s.bancolombiaArco)+'</div></div>'+
+      '</div>';
+    if(r.movimientos&&r.movimientos.length){
+      var items=r.movimientos.slice().reverse().slice(0,20).map(function(m){
+        var t=m.ingreso>0?'ing':'eg';
+        var v=m.ingreso>0?m.ingreso:m.egreso;
+        return '<div class="mov-item">'+
+          '<div class="mov-dot '+t+'">'+(t==='ing'?'↑':'↓')+'</div>'+
+          '<div class="mov-info"><div class="mov-concepto">'+m.concepto+'</div>'+
+          '<div class="mov-meta">'+m.fecha+' · '+m.cuenta+'</div></div>'+
+          '<div class="mov-val '+t+'">'+fmt(v)+'</div>'+
+          '</div>';
+      }).join('');
+      document.getElementById('cajaMovArea').innerHTML='<div class="mov-list">'+items+'</div>';
+    } else {
+      document.getElementById('cajaMovArea').innerHTML='<div class="empty"><div class="empty-icon">💳</div><p>Sin movimientos</p></div>';
+    }
+  }catch(e){
+    document.getElementById('cajaSaldosArea').innerHTML='<div class="empty"><p>Error: '+e.message+'</p></div>';
+  }
+}
+
+async function registrarMovCaja(){
+  var fecha=new Date().toLocaleDateString('es-CO');
+  var cuenta=document.getElementById('caja_cuenta').value;
+  var tipo=document.getElementById('caja_tipo').value;
+  var concepto=document.getElementById('caja_concepto').value.trim();
+  var valor=parseFloat(document.getElementById('caja_valor').value)||0;
+  if(!concepto) return showMsg('msg-caja','err','Ingresa el concepto.');
+  if(!valor)    return showMsg('msg-caja','err','Ingresa el valor.');
+  showMsg('msg-caja','loading','Registrando...');
+  try{
+    var r=await jsonp({action:'registrarMovimientoCaja',fecha:fecha,cuenta:cuenta,concepto:concepto,tipo:tipo,valor:String(valor),mes:currentKey,proyecto:''});
+    if(r.error) return showMsg('msg-caja','err',r.error);
+    showMsg('msg-caja','ok','✓ Registrado en caja');
+    document.getElementById('caja_concepto').value='';
+    document.getElementById('caja_valor').value='';
+    await cargarCaja();
+    await cargarSaldosDashboard();
+  }catch(e){ showMsg('msg-caja','err',e.message); }
+}
+
+// ── ABONO MES ANTERIOR ────────────────────────────────────────────────────
+async function cargarProyectosAbono(){
+  var mes=document.getElementById('abono_mes_proyecto').value;
+  var sel=document.getElementById('abono_proyecto');
+  var info=document.getElementById('abono_cartera_info');
+  if(!sel) return;
+  sel.innerHTML='<option value="">Cargando...</option>';
+  if(info) info.innerHTML='';
+  try{
+    var r=await jsonp({action:'listarPestanas',mes:mes});
+    if(!r.ok||!r.pestañas||!r.pestañas.length){
+      sel.innerHTML='<option value="">— sin proyectos en ese mes —</option>';
+      return;
+    }
+    var opts='<option value="">— selecciona proyecto —</option>';
+    for(var i=0;i<r.pestañas.length;i++){
+      var nombre=r.pestañas[i];
+      var cartera=0;
+      try{
+        var rd=await jsonp({action:'leer',mes:mes,pestana:nombre});
+        if(rd.ok&&rd.data){
+          for(var row=0;row<rd.data.length;row++){
+            var g=String(rd.data[row][6]||'').toUpperCase().trim();
+            if(g==='SALDO POR COBRAR'){cartera=Number(rd.data[row][7])||0;break;}
+          }
+        }
+      }catch(ex){}
+      opts+='<option value="'+nombre+'" data-cartera="'+cartera+'">'+nombre+' · '+fmt(cartera)+'</option>';
+    }
+    sel.innerHTML=opts;
+    sel.onchange=function(){
+      var opt=sel.options[sel.selectedIndex];
+      var cartera=parseFloat(opt?opt.getAttribute('data-cartera'):0)||0;
+      if(!info) return;
+      if(sel.value&&cartera>0){
+        info.innerHTML='<div style="font-size:12px;padding:8px 12px;background:var(--amber-bg);color:var(--amber);border-radius:8px;margin-bottom:8px">Cartera pendiente: <strong>'+fmt(cartera)+'</strong></div>';
+      } else if(sel.value){
+        info.innerHTML='<div style="font-size:12px;padding:8px 12px;background:var(--green-bg);color:var(--green);border-radius:8px;margin-bottom:8px">&#10003; Sin cartera pendiente</div>';
+      } else { info.innerHTML=''; }
+    };
+  }catch(e){
+    sel.innerHTML='<option value="">Error: '+e.message+'</option>';
+  }
+}
+
+async function registrarAbono(){
+  var mesProyecto=document.getElementById('abono_mes_proyecto').value;
+  var proyecto=document.getElementById('abono_proyecto').value;
+  var cuenta=document.getElementById('abono_cuenta').value;
+  var valor=parseFloat(document.getElementById('abono_valor').value)||0;
+  var concepto=document.getElementById('abono_concepto').value.trim();
+  if(!proyecto) return showMsg('msg-abono','err','Selecciona el proyecto.');
+  if(!valor)    return showMsg('msg-abono','err','Ingresa el valor.');
+  showMsg('msg-abono','loading','Registrando abono...');
+  try{
+    var r=await jsonp({action:'registrarAbonoProyecto',mesPago:currentKey,mesProyecto:mesProyecto,proyecto:proyecto,concepto:concepto,valor:String(valor),cuenta:cuenta});
+    if(r.error) return showMsg('msg-abono','err',r.error);
+    showMsg('msg-abono','ok','✓ Abono registrado · Nuevo saldo: '+fmt(r.nuevoSaldo));
+    document.getElementById('abono_valor').value='';
+    document.getElementById('abono_concepto').value='';
+    document.getElementById('abono_cartera_info').innerHTML='';
+    await cargarCaja();
+    await cargarSaldosDashboard();
+    await cargarProyectosAbono();
+  }catch(e){ showMsg('msg-abono','err',e.message); }
+}
+
+// ── MOVIMIENTOS ───────────────────────────────────────────────────────────
+async function registrarMovimiento(){
+  var tab=document.getElementById('m_tab').value;
+  var fecha=document.getElementById('m_fecha').value.trim()||new Date().toLocaleDateString('es-CO');
+  var concepto=document.getElementById('m_concepto').value.trim();
+  var egreso=parseFloat(document.getElementById('m_egreso').value)||0;
+  var ingreso=parseFloat(document.getElementById('m_ingreso').value)||0;
+  var cuenta=document.getElementById('m_cuenta').value;
+  if(!concepto) return showMsg('msg-movimiento','err','Ingresa el concepto.');
+  if(!egreso&&!ingreso) return showMsg('msg-movimiento','err','Ingresa egreso o ingreso.');
+  showMsg('msg-movimiento','loading','Guardando...');
+  try{
+    var r=await jsonp({action:'escribir',mes:currentKey,pestana:tab,cuenta:cuenta,datos:JSON.stringify([fecha,concepto,egreso||'',ingreso||'',''])});
+    if(r.error) return showMsg('msg-movimiento','err',r.error);
+    showMsg('msg-movimiento','ok','✓ Movimiento guardado');
+    document.getElementById('m_fecha').value='';
+    document.getElementById('m_concepto').value='';
+    document.getElementById('m_egreso').value='';
+    document.getElementById('m_ingreso').value='';
+    await loadSheet();
+    await cargarMovimientosList();
+  }catch(e){ showMsg('msg-movimiento','err',e.message); }
+}
+
+async function cargarMovimientosList(){
+  var area=document.getElementById('movListArea');
+  if(!area) return;
+  if(!pestañas.length){ area.innerHTML='<div class="empty"><p>Sin proyectos este mes</p></div>'; return; }
+  area.innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando...</div>';
+  var items='';
+  for(var i=0;i<pestañas.length;i++){
+    var tab=pestañas[i];
+    try{
+      var r=await jsonp({action:'leer',mes:currentKey,pestana:tab});
+      if(!r.ok||!r.data) continue;
+      var movs=[];
+      for(var row=5;row<r.data.length;row++){
+        var eg=Number(r.data[row][2])||0;
+        var ing=Number(r.data[row][3])||0;
+        if(eg>0||ing>0) movs.push({fila:row+1,fecha:String(r.data[row][0]||''),concepto:String(r.data[row][1]||''),egreso:eg,ingreso:ing,tab:tab});
+      }
+      if(movs.length){
+        items+='<div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);margin:12px 0 6px">'+tab+'</div>';
+        items+=movs.slice().reverse().slice(0,10).map(function(m){
+          var t=m.ingreso>0?'ing':'eg';
+          var v=m.ingreso>0?m.ingreso:m.egreso;
+          return '<div class="mov-item">'+
+            '<div class="mov-dot '+t+'">'+(t==='ing'?'↑':'↓')+'</div>'+
+            '<div class="mov-info"><div class="mov-concepto">'+m.concepto+'</div>'+
+            '<div class="mov-meta">'+m.fecha+'</div></div>'+
+            '<div class="mov-val '+t+'">'+fmt(v)+'</div>'+
+            '<button class="mov-del" onclick="eliminarMov(\''+currentKey+'\',\''+m.tab+'\','+m.fila+')" title="Eliminar">×</button>'+
+            '</div>';
+        }).join('');
+      }
+    }catch(ex){}
+  }
+  area.innerHTML=items||'<div class="empty"><div class="empty-icon">📋</div><p>Sin movimientos</p></div>';
+}
+
+async function eliminarMov(mes,tab,fila){
+  if(!confirm('¿Eliminar este movimiento? No se puede deshacer.')) return;
+  try{
+    var r=await jsonp({action:'eliminarMovimiento',mes:mes,pestana:tab,fila:String(fila)});
+    if(r.error) return alert('Error: '+r.error);
+    await loadSheet();
+    await cargarMovimientosList();
+  }catch(e){ alert('Error: '+e.message); }
+}
+
+// ── NUEVO PROYECTO ────────────────────────────────────────────────────────
+async function crearProyecto(){
+  var nombre=document.getElementById('p_nombre').value.trim();
+  var pventa=parseFloat(document.getElementById('p_pventa').value)||0;
+  var iva=parseFloat(document.getElementById('p_iva').value)||0;
+  var mes=document.getElementById('p_mes').value;
+  if(!nombre) return showMsg('msg-proyecto','err','Ingresa el nombre.');
+  if(!pventa) return showMsg('msg-proyecto','err','Ingresa el precio de venta.');
+  showMsg('msg-proyecto','loading','Creando...');
+  try{
+    var r=await jsonp({action:'crearProyecto',mes:mes,nombre:nombre,pventa:String(pventa),iva:String(iva)});
+    if(r.error) return showMsg('msg-proyecto','err',r.error);
+    showMsg('msg-proyecto','ok','✓ "'+nombre+'" creado en Sheets');
+    document.getElementById('p_nombre').value='';
+    document.getElementById('p_pventa').value='';
+    document.getElementById('p_iva').value='';
+    if(mes===currentKey) await loadSheet();
+  }catch(e){ showMsg('msg-proyecto','err',e.message); }
+}
+
+// ── SUBCONTRATISTAS ───────────────────────────────────────────────────────
+async function agregarSub(){
+  var proyecto=document.getElementById('sub_proyecto').value;
+  var nombre=document.getElementById('sub_nombre').value.trim();
+  var oficio=document.getElementById('sub_oficio').value.trim();
+  var total=parseFloat(document.getElementById('sub_total').value)||0;
+  if(!proyecto||!nombre||!oficio||!total) return showMsg('msg-sub-agregar','err','Completa todos los campos.');
+  showMsg('msg-sub-agregar','loading','Agregando...');
+  try{
+    var r=await jsonp({action:'agregarSubcontratista',mes:currentKey,proyecto:proyecto,nombre:nombre,oficio:oficio,total:String(total)});
+    if(r.error) return showMsg('msg-sub-agregar','err',r.error);
+    showMsg('msg-sub-agregar','ok','✓ '+nombre+' agregado');
+    document.getElementById('sub_nombre').value='';
+    document.getElementById('sub_oficio').value='';
+    document.getElementById('sub_total').value='';
+    await cargarTablaSubcontratos();
+  }catch(e){ showMsg('msg-sub-agregar','err',e.message); }
+}
+
+async function cargarSubs(){
+  var proyecto=document.getElementById('pago_proyecto').value;
+  if(!proyecto) return;
+  var r=await jsonp({action:'leerSubcontratos',mes:currentKey,proyecto:proyecto});
+  var sel=document.getElementById('pago_sub');
+  if(!r.ok||!r.subcontratistas.length){ sel.innerHTML='<option value="">— sin subcontratistas —</option>'; return; }
+  sel.innerHTML='<option value="">— selecciona —</option>'+r.subcontratistas.map(function(s){
+    return '<option value="'+s.nombre+'">'+s.nombre+' · Saldo: '+fmt(s.saldo)+'</option>';
+  }).join('');
+}
+
+async function registrarPago(){
+  var proyecto=document.getElementById('pago_proyecto').value;
+  var nombre=document.getElementById('pago_sub').value;
+  var pago=parseFloat(document.getElementById('pago_valor').value)||0;
+  if(!proyecto||!nombre||!pago) return showMsg('msg-sub-pago','err','Completa todos los campos.');
+  showMsg('msg-sub-pago','loading','Registrando...');
+  try{
+    var r=await jsonp({action:'pagarSubcontratista',mes:currentKey,proyecto:proyecto,nombre:nombre,pago:String(pago)});
+    if(r.error) return showMsg('msg-sub-pago','err',r.error);
+    showMsg('msg-sub-pago','ok','✓ Pagado: '+fmt(r.pagado)+' · Saldo: '+fmt(r.saldo));
+    document.getElementById('pago_valor').value='';
+    await cargarTablaSubcontratos();
+    await loadSheet();
+  }catch(e){ showMsg('msg-sub-pago','err',e.message); }
+}
+
+async function cargarTablaSubcontratos(){
+  var area=document.getElementById('sub_tabla_area');
+  if(!area) return;
+  if(!pestañas.length){ area.innerHTML=''; return; }
+  area.innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando...</div>';
+  var html='';
+  for(var i=0;i<pestañas.length;i++){
+    var tab=pestañas[i];
+    var r=await jsonp({action:'leerSubcontratos',mes:currentKey,proyecto:tab});
+    if(!r.ok||!r.existe||!r.subcontratistas.length) continue;
+    html+='<div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin:12px 0 8px">'+tab+'</div>';
+    html+=r.subcontratistas.map(function(s){
+      var sc=s.saldo>0?'var(--red)':'var(--green)';
+      var pct=s.totalPactado>0?Math.round(s.pagado/s.totalPactado*100):0;
+      return '<div class="sub-item">'+
+        '<div class="sub-name">'+s.nombre+'</div>'+
+        '<div class="sub-oficio">'+s.oficio+' · '+s.estado+'</div>'+
+        '<div class="bar"><div class="bar-fill" style="width:'+pct+'%;background:'+sc+'"></div></div>'+
+        '<div class="sub-bars">'+
+        '<div class="sub-bar-item"><div class="sub-bar-label">Pactado</div><div class="sub-bar-val">'+fmt(s.totalPactado)+'</div></div>'+
+        '<div class="sub-bar-item"><div class="sub-bar-label">Pagado</div><div class="sub-bar-val" style="color:var(--green)">'+fmt(s.pagado)+'</div></div>'+
+        '<div class="sub-bar-item"><div class="sub-bar-label">Saldo</div><div class="sub-bar-val" style="color:'+sc+'">'+fmt(s.saldo)+'</div></div>'+
+        '</div>'+
+        '</div>';
+    }).join('');
+  }
+  area.innerHTML=html||'<div class="empty"><p>Sin subcontratistas</p></div>';
+}
+
+// ── CONTABILIDAD ──────────────────────────────────────────────────────────
+async function registrarGastoFijo(){
+  var categoria=document.getElementById('cont_categoria').value;
+  var concepto=document.getElementById('cont_concepto').value.trim();
+  var valor=parseFloat(document.getElementById('cont_valor').value)||0;
+  var cuenta=document.getElementById('cont_cuenta').value;
+  if(!concepto) return showMsg('msg-contabilidad','err','Ingresa el concepto.');
+  if(!valor)    return showMsg('msg-contabilidad','err','Ingresa el valor.');
+  var fecha=new Date().toLocaleDateString('es-CO');
+  showMsg('msg-contabilidad','loading','Registrando...');
+  try{
+    var r=await jsonp({action:'registrarGasto',fecha:fecha,categoria:categoria,concepto:concepto,valor:String(valor),mes:contKey,cuenta:cuenta});
+    if(r.error) return showMsg('msg-contabilidad','err',r.error);
+    showMsg('msg-contabilidad','ok','✓ Gasto registrado en contabilidad');
+    document.getElementById('cont_concepto').value='';
+    document.getElementById('cont_valor').value='';
+    await cargarContabilidad();
+  }catch(e){ showMsg('msg-contabilidad','err',e.message); }
+}
+
+async function cargarContabilidad(){
+  document.getElementById('contKpiArea').innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando...</div>';
+  try{
+    var r=await jsonp({action:'leerContabilidad',mes:contKey});
+    if(!r.ok) return;
+    var k=r.kpis;
+    var mn=k.ingresos>0?k.utilidadNeta/k.ingresos:0;
+    var mc=mn>=0.2?'green':mn>=0?'amber':'red';
+    document.getElementById('contKpiArea').innerHTML=
+      '<div class="kpi-row">'+
+      '<div class="kpi-card green"><div class="kpi-label">Ingresos totales</div><div class="kpi-value green">'+fmt(k.ingresos)+'</div></div>'+
+      '<div class="kpi-card red"><div class="kpi-label">Egresos totales</div><div class="kpi-value red">'+fmt(k.egresos)+'</div></div>'+
+      '</div>'+
+      '<div class="kpi-row">'+
+      '<div class="kpi-card amber"><div class="kpi-label">Costos fijos</div><div class="kpi-value amber">'+fmt(k.costosFijos)+'</div></div>'+
+      '<div class="kpi-card '+mc+'"><div class="kpi-label">Utilidad neta</div><div class="kpi-value '+mc+'">'+fmt(k.utilidadNeta)+'</div></div>'+
+      '</div>';
+    if(r.movimientos&&r.movimientos.length){
+      var items=r.movimientos.slice().reverse().slice(0,30).map(function(m){
+        var t=m.ingreso>0?'ing':'eg';
+        var v=m.ingreso>0?m.ingreso:m.egreso;
+        return '<div class="mov-item">'+
+          '<div class="mov-dot '+t+'">'+(t==='ing'?'↑':'↓')+'</div>'+
+          '<div class="mov-info"><div class="mov-concepto">'+m.concepto+'</div>'+
+          '<div class="mov-meta" style="color:'+(t==='eg'?'var(--red)':'var(--gray)')+'">'+m.categoria+'</div></div>'+
+          '<div class="mov-val '+t+'">'+fmt(v)+'</div>'+
+          '</div>';
+      }).join('');
+      document.getElementById('contTablaArea').innerHTML='<div class="mov-list">'+items+'</div>';
+    } else {
+      document.getElementById('contTablaArea').innerHTML='<div class="empty"><p>Sin movimientos</p></div>';
+    }
+  }catch(e){
+    document.getElementById('contKpiArea').innerHTML='<div class="empty"><p>Error: '+e.message+'</p></div>';
+  }
+}
+
+// ── PROYECTOS DETALLE ────────────────────────────────────────────────────
+var detalleActual = {mes:'', tab:'', datos:null};
+
+async function cargarListaProyectos(){
+  var area = document.getElementById('proyListArea');
+  var label = document.getElementById('proj-list-mes');
+  if(label) label.textContent = currentLabel;
+  if(!area) return;
+  if(!pestañas.length){ area.innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>Sin proyectos este mes</p></div>'; return; }
+  area.innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando proyectos...</div>';
+  var items='';
+  for(var i=0;i<pestañas.length;i++){
+    var tab=pestañas[i];
+    var p=null;
+    if(currentData&&currentData.proyectos){
+      for(var j=0;j<currentData.proyectos.length;j++){
+        if(currentData.proyectos[j].nombre===tab){p=currentData.proyectos[j];break;}
+      }
+    }
+    var pventa=p?p.pventa:0, ingresos=p?p.ingresos:0, cartera=p?p.cartera:0;
+    var margen=pventa>0&&p?(p.utilidad/pventa):0;
+    var mc=margen>=0.45?'var(--green)':margen>=0.35?'var(--amber)':'var(--red)';
+    items+='<div class="proj-list-item" onclick="abrirDetalle(''+currentKey+'',''+tab+'')">'
+      +'<div>'
+      +'<div class="proj-list-name">'+tab+'</div>'
+      +'<div class="proj-list-meta">Ingresado: '+fmt(ingresos)+' · Cartera: '+fmt(cartera)+'</div>'
+      +'</div>'
+      +'<div class="proj-list-badge">'
+      +'<div style="font-size:12px;font-weight:600;color:'+mc+'">'+pct(margen)+'</div>'
+      +'<div class="proj-list-arrow">›</div>'
+      +'</div>'
+      +'</div>';
+  }
+  area.innerHTML=items;
+}
+
+async function abrirDetalle(mes, tab){
+  detalleActual={mes:mes, tab:tab, datos:null};
+  document.getElementById('detail-nombre').textContent=tab;
+  showPanel('detalle');
+  switchDetailTab('resumen');
+  await cargarDetalleResumen();
+}
+
+function switchDetailTab(tab){
+  document.querySelectorAll('.detail-tab').forEach(function(t,i){
+    t.classList.toggle('active',['resumen','movimientos','subcontratos','adicionales'][i]===tab);
+  });
+  document.querySelectorAll('.detail-panel').forEach(function(p){p.style.display='none';});
+  var panel=document.getElementById('detail-'+tab);
+  if(panel) panel.style.display='block';
+  if(tab==='movimientos')   cargarDetalleMovimientos();
+  if(tab==='subcontratos')  cargarDetalleSubcontratos();
+  if(tab==='adicionales')   cargarDetalleAdicionales();
+}
+
+async function cargarDetalleResumen(){
+  var area=document.getElementById('detail-resumen');
+  area.innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando...</div>';
+  try{
+    var r=await jsonp({action:'leer',mes:detalleActual.mes,pestana:detalleActual.tab});
+    if(!r.ok) return;
+    var rows=r.data;
+    detalleActual.datos=rows;
+
+    // Extraer KPIs
+    var pventa=0,iva=0,totalProyecto=0,cartera=0,costos=0,ingresos=0;
+    for(var i=0;i<rows.length;i++){
+      var b=String(rows[i][1]||'').toUpperCase().trim();
+      var g=String(rows[i][6]||'').toUpperCase().trim();
+      if(b==='TOTAL'){costos=Number(rows[i][6])||0;ingresos=Number(rows[i][3])||0;}
+      if(g==='TOTAL PROYECTO') totalProyecto=Number(rows[i][7])||0;
+      if(g==='PROYECTO') pventa=Number(rows[i][7])||0;
+      if(g==='IVA') iva=Number(rows[i][7])||0;
+      if(g==='SALDO POR COBRAR') cartera=Number(rows[i][7])||0;
+    }
+    var utilidad=ingresos-costos;
+    var disponible=ingresos-costos; // dinero disponible del contrato
+    var margen=pventa>0?utilidad/pventa:0;
+    var mc=margen>=0.45?'green':margen>=0.35?'amber':'red';
+    var pctIngresado=totalProyecto>0?Math.min(100,Math.round(ingresos/totalProyecto*100)):0;
+
+    area.innerHTML=
+      '<div class="disponible-card">'
+      +'<div class="disponible-label">💰 Dinero disponible del contrato</div>'
+      +'<div class="disponible-val">'+fmt(disponible)+'</div>'
+      +'<div style="font-size:11px;color:var(--green);margin-top:4px">Ingresos - Costos ejecutados</div>'
+      +'</div>'
+      +'<div class="stat-row">'
+      +'<div class="stat-item"><div class="stat-label">P. Venta</div><div class="stat-val">'+fmt(pventa)+'</div></div>'
+      +'<div class="stat-item"><div class="stat-label">IVA</div><div class="stat-val">'+fmt(iva)+'</div></div>'
+      +'<div class="stat-item"><div class="stat-label">Total contrato</div><div class="stat-val">'+fmt(totalProyecto)+'</div></div>'
+      +'</div>'
+      +'<div class="stat-row">'
+      +'<div class="stat-item"><div class="stat-label">Ingresado</div><div class="stat-val" style="color:var(--green)">'+fmt(ingresos)+'</div></div>'
+      +'<div class="stat-item"><div class="stat-label">Costos</div><div class="stat-val" style="color:var(--red)">'+fmt(costos)+'</div></div>'
+      +'<div class="stat-item"><div class="stat-label">Cartera</div><div class="stat-val" style="color:var(--amber)">'+fmt(cartera)+'</div></div>'
+      +'</div>'
+      +'<div class="kpi-card '+mc+'" style="margin-bottom:12px"><div class="kpi-label">Margen bruto</div><div class="kpi-value '+mc+'">'+pct(margen)+'</div></div>'
+      +'<div style="font-size:11px;color:var(--gray);margin-bottom:6px">Cobrado: '+pctIngresado+'% del contrato total</div>'
+      +'<div class="bar"><div class="bar-fill" style="width:'+pctIngresado+'%"></div></div>';
+  }catch(e){
+    area.innerHTML='<div class="empty"><p>Error: '+e.message+'</p></div>';
+  }
+}
+
+async function cargarDetalleMovimientos(){
+  var area=document.getElementById('detail-movimientos');
+  area.innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando...</div>';
+
+  // Botón agregar movimiento rápido
+  var addForm='<div class="form-card" style="margin-bottom:12px">'
+    +'<h3>Agregar movimiento</h3>'
+    +'<div class="field-row">'
+    +'<div class="field"><label>Fecha</label><input id="dm_fecha" placeholder="Ej: 3 jun"/></div>'
+    +'<div class="field"><label>Cuenta</label><select id="dm_cuenta"><option value="EFECTIVO">💵 Efectivo</option><option value="BANCOLOMBIA CARLOS">🏦 B.Carlos</option><option value="BANCOLOMBIA JUAN">🏦 B.Juan</option><option value="BOLD ARCO">💳 Bold</option><option value="BANCOLOMBIA ARCO">🏦 B.Arco</option></select></div>'
+    +'</div>'
+    +'<div class="field"><label>Concepto</label><input id="dm_concepto" placeholder="Concepto"/></div>'
+    +'<div class="field-row">'
+    +'<div class="field"><label>Egreso ($)</label><input id="dm_egreso" type="number" placeholder="0" inputmode="numeric"/></div>'
+    +'<div class="field"><label>Ingreso ($)</label><input id="dm_ingreso" type="number" placeholder="0" inputmode="numeric"/></div>'
+    +'</div>'
+    +'<button class="btn btn-gold" onclick="agregarMovDetalle()">Agregar</button>'
+    +'<div class="msg" id="msg-dm"></div>'
+    +'</div>';
+
+  try{
+    var r=await jsonp({action:'leer',mes:detalleActual.mes,pestana:detalleActual.tab});
+    if(!r.ok){ area.innerHTML=addForm+'<div class="empty"><p>Error al cargar</p></div>'; return; }
+    var movs=[];
+    for(var i=4;i<r.data.length;i++){
+      var eg=Number(r.data[i][2])||0;
+      var ing=Number(r.data[i][3])||0;
+      if(eg>0||ing>0){
+        movs.push({fila:i+1,fecha:String(r.data[i][0]||''),concepto:String(r.data[i][1]||''),egreso:eg,ingreso:ing});
+      }
+    }
+    var items=movs.length?movs.map(function(m){
+      var t=m.ingreso>0?'ing':'eg';
+      var v=m.ingreso>0?m.ingreso:m.egreso;
+      return '<div class="mov-item">'
+        +'<div class="mov-dot '+t+'">'+(t==='ing'?'↑':'↓')+'</div>'
+        +'<div class="mov-info">'
+        +'<div class="mov-concepto">'+m.concepto+'</div>'
+        +'<div class="mov-meta">'+m.fecha+'</div>'
+        +'</div>'
+        +'<div class="mov-val '+t+'">'+fmt(v)+'</div>'
+        +'<button class="mov-del" onclick="abrirEditar('+m.fila+',''+m.fecha.replace(/'/g,'')+'',''+m.concepto.replace(/'/g,'')+'','+m.egreso+','+m.ingreso+')" title="Editar">✎</button>'
+        +'<button class="mov-del" onclick="eliminarMovDetalle('+m.fila+')" title="Eliminar">×</button>'
+        +'</div>';
+    }).join(''):'<div class="empty"><div class="empty-icon">📋</div><p>Sin movimientos</p></div>';
+
+    area.innerHTML=addForm+'<div class="sec-title">Movimientos registrados</div><div class="mov-list">'+items+'</div>';
+  }catch(e){
+    area.innerHTML=addForm+'<div class="empty"><p>Error: '+e.message+'</p></div>';
+  }
+}
+
+async function agregarMovDetalle(){
+  var fecha=document.getElementById('dm_fecha').value.trim()||new Date().toLocaleDateString('es-CO');
+  var concepto=document.getElementById('dm_concepto').value.trim();
+  var egreso=parseFloat(document.getElementById('dm_egreso').value)||0;
+  var ingreso=parseFloat(document.getElementById('dm_ingreso').value)||0;
+  var cuenta=document.getElementById('dm_cuenta').value;
+  if(!concepto) return showMsg('msg-dm','err','Ingresa el concepto.');
+  if(!egreso&&!ingreso) return showMsg('msg-dm','err','Ingresa egreso o ingreso.');
+  showMsg('msg-dm','loading','Guardando...');
+  try{
+    var r=await jsonp({action:'escribir',mes:detalleActual.mes,pestana:detalleActual.tab,cuenta:cuenta,datos:JSON.stringify([fecha,concepto,egreso||'',ingreso||'',''])});
+    if(r.error) return showMsg('msg-dm','err',r.error);
+    showMsg('msg-dm','ok','✓ Guardado');
+    document.getElementById('dm_fecha').value='';
+    document.getElementById('dm_concepto').value='';
+    document.getElementById('dm_egreso').value='';
+    document.getElementById('dm_ingreso').value='';
+    await cargarDetalleMovimientos();
+    await cargarDetalleResumen();
+    await loadSheet();
+  }catch(e){ showMsg('msg-dm','err',e.message); }
+}
+
+function abrirEditar(fila,fecha,concepto,egreso,ingreso){
+  document.getElementById('edit_fila').value=fila;
+  document.getElementById('edit_tab').value=detalleActual.tab;
+  document.getElementById('edit_fecha').value=fecha;
+  document.getElementById('edit_concepto').value=concepto;
+  document.getElementById('edit_egreso').value=egreso||'';
+  document.getElementById('edit_ingreso').value=ingreso||'';
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal(e){
+  if(!e||e.target===document.getElementById('editModal'))
+    document.getElementById('editModal').classList.remove('open');
+}
+
+async function guardarEdicion(){
+  var fila=parseInt(document.getElementById('edit_fila').value)||0;
+  var tab=document.getElementById('edit_tab').value;
+  var fecha=document.getElementById('edit_fecha').value.trim();
+  var concepto=document.getElementById('edit_concepto').value.trim();
+  var egreso=parseFloat(document.getElementById('edit_egreso').value)||0;
+  var ingreso=parseFloat(document.getElementById('edit_ingreso').value)||0;
+  var cuenta=document.getElementById('edit_cuenta').value;
+  if(!concepto) return showMsg('msg-edit','err','Ingresa el concepto.');
+  showMsg('msg-edit','loading','Guardando...');
+  try{
+    var r=await jsonp({action:'editarMovimiento',mes:detalleActual.mes,pestana:tab,fila:String(fila),fecha:fecha,concepto:concepto,egreso:String(egreso),ingreso:String(ingreso),cuenta:cuenta});
+    if(r.error) return showMsg('msg-edit','err',r.error);
+    showMsg('msg-edit','ok','✓ Actualizado');
+    setTimeout(function(){
+      document.getElementById('editModal').classList.remove('open');
+      cargarDetalleMovimientos();
+      cargarDetalleResumen();
+      loadSheet();
+    },1000);
+  }catch(e){ showMsg('msg-edit','err',e.message); }
+}
+
+async function eliminarMovDetalle(fila){
+  if(!confirm('¿Eliminar este movimiento?')) return;
+  try{
+    var r=await jsonp({action:'eliminarMovimiento',mes:detalleActual.mes,pestana:detalleActual.tab,fila:String(fila)});
+    if(r.error) return alert('Error: '+r.error);
+    await cargarDetalleMovimientos();
+    await cargarDetalleResumen();
+    await loadSheet();
+  }catch(e){ alert('Error: '+e.message); }
+}
+
+async function cargarDetalleSubcontratos(){
+  var area=document.getElementById('detail-subcontratos');
+  area.innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando...</div>';
+
+  // Form agregar
+  var addForm='<div class="form-card" style="margin-bottom:12px">'
+    +'<h3>Agregar subcontratista</h3>'
+    +'<div class="field-row">'
+    +'<div class="field"><label>Nombre</label><input id="ds_nombre" placeholder="Nombre"/></div>'
+    +'<div class="field"><label>Oficio</label><input id="ds_oficio" placeholder="Oficio"/></div>'
+    +'</div>'
+    +'<div class="field"><label>Total pactado ($)</label><input id="ds_total" type="number" placeholder="0" inputmode="numeric"/></div>'
+    +'<div class="field-row">'
+    +'<button class="btn btn-gold" onclick="agregarSubDetalle()">Agregar</button>'
+    +'</div>'
+    +'<div class="msg" id="msg-ds"></div>'
+    +'</div>';
+
+  try{
+    var r=await jsonp({action:'leerSubcontratos',mes:detalleActual.mes,proyecto:detalleActual.tab});
+    var items='';
+    if(r.ok&&r.subcontratistas&&r.subcontratistas.length){
+      items=r.subcontratistas.map(function(s){
+        var sc=s.saldo>0?'var(--red)':'var(--green)';
+        var barW=s.totalPactado>0?Math.round(s.pagado/s.totalPactado*100):0;
+        return '<div class="sub-item">'
+          +'<div style="display:flex;justify-content:space-between;align-items:center">'
+          +'<div><div class="sub-name">'+s.nombre+'</div><div class="sub-oficio">'+s.oficio+' · '+s.estado+'</div></div>'
+          +'<button style="background:none;border:none;color:var(--red);font-size:18px;cursor:pointer" onclick="eliminarSubDetalle(''+s.nombre.replace(/'/g,'')+'')">×</button>'
+          +'</div>'
+          +'<div class="bar"><div class="bar-fill" style="width:'+barW+'%;background:'+sc+'"></div></div>'
+          +'<div class="sub-bars">'
+          +'<div class="sub-bar-item"><div class="sub-bar-label">Pactado</div><div class="sub-bar-val">'+fmt(s.totalPactado)+'</div></div>'
+          +'<div class="sub-bar-item"><div class="sub-bar-label">Pagado</div><div class="sub-bar-val" style="color:var(--green)">'+fmt(s.pagado)+'</div></div>'
+          +'<div class="sub-bar-item"><div class="sub-bar-label">Saldo</div><div class="sub-bar-val" style="color:'+sc+'">'+fmt(s.saldo)+'</div></div>'
+          +'</div>'
+          +'</div>';
+      }).join('');
+    } else {
+      items='<div class="empty"><p>Sin subcontratistas registrados</p></div>';
+    }
+    area.innerHTML=addForm+items;
+  }catch(e){
+    area.innerHTML=addForm+'<div class="empty"><p>Error: '+e.message+'</p></div>';
+  }
+}
+
+async function agregarSubDetalle(){
+  var nombre=document.getElementById('ds_nombre').value.trim();
+  var oficio=document.getElementById('ds_oficio').value.trim();
+  var total=parseFloat(document.getElementById('ds_total').value)||0;
+  if(!nombre||!oficio||!total) return showMsg('msg-ds','err','Completa todos los campos.');
+  showMsg('msg-ds','loading','Agregando...');
+  try{
+    var r=await jsonp({action:'agregarSubcontratista',mes:detalleActual.mes,proyecto:detalleActual.tab,nombre:nombre,oficio:oficio,total:String(total)});
+    if(r.error) return showMsg('msg-ds','err',r.error);
+    showMsg('msg-ds','ok','✓ '+nombre+' agregado');
+    document.getElementById('ds_nombre').value='';
+    document.getElementById('ds_oficio').value='';
+    document.getElementById('ds_total').value='';
+    await cargarDetalleSubcontratos();
+  }catch(e){ showMsg('msg-ds','err',e.message); }
+}
+
+async function eliminarSubDetalle(nombre){
+  if(!confirm('¿Eliminar subcontratista '+nombre+'?')) return;
+  try{
+    var r=await jsonp({action:'eliminarSubcontratista',mes:detalleActual.mes,proyecto:detalleActual.tab,nombre:nombre});
+    if(r.error) return alert('Error: '+r.error);
+    await cargarDetalleSubcontratos();
+  }catch(e){ alert('Error: '+e.message); }
+}
+
+async function cargarDetalleAdicionales(){
+  var area=document.getElementById('detail-adicionales');
+  area.innerHTML='<div class="loading-row"><div class="spinner"></div>Cargando...</div>';
+
+  var addForm='<div class="form-card" style="margin-bottom:12px">'
+    +'<h3>Agregar adicional</h3>'
+    +'<div class="field"><label>Descripción</label><input id="da_desc" placeholder="Ej: Cambio de piso"/></div>'
+    +'<div class="field-row">'
+    +'<div class="field"><label>Valor ($)</label><input id="da_valor" type="number" placeholder="0" inputmode="numeric"/></div>'
+    +'<div class="field"><label>IVA ($)</label><input id="da_iva" type="number" placeholder="0" inputmode="numeric"/></div>'
+    +'</div>'
+    +'<button class="btn btn-gold" onclick="agregarAdicionalDetalle()">Agregar</button>'
+    +'<div class="msg" id="msg-da"></div>'
+    +'</div>';
+
+  try{
+    var r=await jsonp({action:'leerAdicionales',mes:detalleActual.mes,pestana:detalleActual.tab});
+    var items='';
+    if(r.ok&&r.adicionales&&r.adicionales.length){
+      items=r.adicionales.map(function(a,idx){
+        var total=a.valor+a.iva;
+        return '<div class="sub-item">'
+          +'<div style="display:flex;justify-content:space-between;align-items:flex-start">'
+          +'<div>'
+          +'<div class="sub-name" style="font-size:13px">'+a.descripcion+'</div>'
+          +'<div class="sub-bars" style="margin-top:8px">'
+          +'<div class="sub-bar-item"><div class="sub-bar-label">Valor</div><div class="sub-bar-val">'+fmt(a.valor)+'</div></div>'
+          +'<div class="sub-bar-item"><div class="sub-bar-label">IVA</div><div class="sub-bar-val">'+fmt(a.iva)+'</div></div>'
+          +'<div class="sub-bar-item"><div class="sub-bar-label">Total</div><div class="sub-bar-val" style="color:var(--gold)">'+fmt(total)+'</div></div>'
+          +'</div>'
+          +'</div>'
+          +'<button style="background:none;border:none;color:var(--red);font-size:18px;cursor:pointer;padding:4px 8px" onclick="eliminarAdicionalDetalle('+idx+')">×</button>'
+          +'</div></div>';
+      }).join('');
+    } else {
+      items='<div class="empty"><p>Sin adicionales registrados</p></div>';
+    }
+    area.innerHTML=addForm+items;
+  }catch(e){
+    area.innerHTML=addForm+'<div class="empty"><p>Error: '+e.message+'</p></div>';
+  }
+}
+
+async function agregarAdicionalDetalle(){
+  var desc=document.getElementById('da_desc').value.trim();
+  var valor=parseFloat(document.getElementById('da_valor').value)||0;
+  var iva=parseFloat(document.getElementById('da_iva').value)||0;
+  if(!desc||!valor) return showMsg('msg-da','err','Ingresa descripción y valor.');
+  showMsg('msg-da','loading','Registrando...');
+  try{
+    var r=await jsonp({action:'registrarAdicional',mes:detalleActual.mes,pestana:detalleActual.tab,descripcion:desc,valor:String(valor),iva:String(iva)});
+    if(r.error) return showMsg('msg-da','err',r.error);
+    showMsg('msg-da','ok','✓ Adicional registrado · Nuevo total: '+fmt(r.nuevoTotalProyecto));
+    document.getElementById('da_desc').value='';
+    document.getElementById('da_valor').value='';
+    document.getElementById('da_iva').value='';
+    await cargarDetalleAdicionales();
+    await cargarDetalleResumen();
+    await loadSheet();
+  }catch(e){ showMsg('msg-da','err',e.message); }
+}
+
+async function eliminarAdicionalDetalle(idx){
+  if(!confirm('¿Eliminar este adicional?')) return;
+  // Necesitamos leer la hoja para obtener la fila real
+  try{
+    var r=await jsonp({action:'leer',mes:detalleActual.mes,pestana:detalleActual.tab});
+    if(!r.ok) return;
+    var count=0;
+    for(var i=0;i<r.data.length;i++){
+      var g=String(r.data[i][6]||'').toUpperCase();
+      if(g.indexOf('ADICIONAL')!==-1){
+        if(count===idx){
+          var fila=i+1;
+          var rd=await jsonp({action:'eliminarAdicional',mes:detalleActual.mes,pestana:detalleActual.tab,fila:String(fila)});
+          if(rd.error) return alert('Error: '+rd.error);
+          await cargarDetalleAdicionales();
+          await cargarDetalleResumen();
+          await loadSheet();
+          return;
+        }
+        count++;
+      }
+    }
+    alert('No se encontró el adicional');
+  }catch(e){ alert('Error: '+e.message); }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+buildMonthChips();
+loadSheet();
+</script>
+</body>
+</html>
